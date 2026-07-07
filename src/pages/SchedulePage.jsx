@@ -1,0 +1,156 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useApp } from '../context/AppContext'
+import BottomNav from '../components/BottomNav'
+
+const TIMES = ['06:00','07:00','08:00','09:00','10:00','11:00','12:00','13:00',
+               '14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00','22:00']
+
+function toLocalDatetimeValue(date) {
+  const pad = n => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+function getMinDate() {
+  const d = new Date()
+  d.setDate(d.getDate() + 1)
+  return toLocalDatetimeValue(d).split('T')[0]
+}
+
+export default function SchedulePage() {
+  const { scheduleGame } = useApp()
+  const navigate = useNavigate()
+
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1)
+  const [date,     setDate]     = useState(toLocalDatetimeValue(tomorrow).split('T')[0])
+  const [time,     setTime]     = useState('20:00')
+  const [location, setLocation] = useState('')
+  const [notes,    setNotes]    = useState('')
+  const [errors,   setErrors]   = useState({})
+  const [success,  setSuccess]  = useState(false)
+
+  function validate() {
+    const errs = {}
+    if (!date) errs.date = 'Escolha uma data'
+    if (!location.trim()) errs.location = 'Informe o local'
+    return errs
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    const errs = validate()
+    if (Object.keys(errs).length) { setErrors(errs); return }
+
+    const datetime = new Date(`${date}T${time}:00`).toISOString()
+    await scheduleGame({ datetime, location: location.trim(), notes: notes.trim() })
+    setSuccess(true)
+    setTimeout(() => navigate('/home'), 1500)
+  }
+
+  if (success) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-4">
+        <div className="text-6xl animate-bounce">🏐</div>
+        <p className="text-xl font-bold text-gray-800">Jogo agendado!</p>
+        <p className="text-gray-400 text-sm">Redirecionando...</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 pb-24">
+      {/* Header */}
+      <div className="bg-gradient-to-br from-brand-500 to-brand-700 px-5 pt-12 pb-14">
+        <h1 className="text-white text-2xl font-extrabold">Agendar jogo</h1>
+        <p className="text-brand-200 text-sm mt-1">Marque um horário para o grupo</p>
+      </div>
+
+      <div className="px-5 -mt-6">
+        <form
+          onSubmit={handleSubmit}
+          className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-5"
+        >
+          {/* Date */}
+          <FormField label="Data *" error={errors.date}>
+            <input
+              type="date"
+              value={date}
+              min={getMinDate()}
+              onChange={e => { setDate(e.target.value); setErrors(p => ({ ...p, date: '' })) }}
+              className={inputCls(errors.date)}
+            />
+          </FormField>
+
+          {/* Time */}
+          <FormField label="Horário">
+            <div className="flex gap-2 flex-wrap">
+              {TIMES.map(t => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setTime(t)}
+                  className={`px-3 py-1.5 rounded-lg text-sm font-semibold border transition-colors ${
+                    time === t
+                      ? 'bg-brand-500 text-white border-brand-500'
+                      : 'bg-gray-50 text-gray-600 border-gray-200 active:bg-gray-100'
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </FormField>
+
+          {/* Location */}
+          <FormField label="Local *" error={errors.location}>
+            <input
+              type="text"
+              value={location}
+              onChange={e => { setLocation(e.target.value); setErrors(p => ({ ...p, location: '' })) }}
+              placeholder="Ex: Quadra do Parque Ibirapuera"
+              className={inputCls(errors.location)}
+            />
+          </FormField>
+
+          {/* Notes */}
+          <FormField label="Observações">
+            <textarea
+              value={notes}
+              onChange={e => setNotes(e.target.value)}
+              placeholder="Ex: Trazer coletes, estacionamento gratuito..."
+              rows={3}
+              className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-gray-800 text-sm font-medium outline-none resize-none focus:ring-2 focus:ring-brand-300 focus:border-brand-400 focus:bg-white transition-colors"
+            />
+          </FormField>
+
+          <button
+            type="submit"
+            className="w-full bg-brand-500 text-white py-3.5 rounded-xl font-bold text-base shadow-md shadow-brand-200 active:scale-95 transition-transform"
+          >
+            Agendar jogo
+          </button>
+        </form>
+      </div>
+
+      <BottomNav />
+    </div>
+  )
+}
+
+function FormField({ label, error, children }) {
+  return (
+    <div>
+      <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+        {label}
+      </label>
+      {children}
+      {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
+    </div>
+  )
+}
+
+function inputCls(error) {
+  return `w-full px-4 py-3 rounded-xl border text-gray-800 text-sm font-medium outline-none transition-colors focus:ring-2 focus:ring-brand-300 ${
+    error ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-gray-50 focus:border-brand-400 focus:bg-white'
+  }`
+}
