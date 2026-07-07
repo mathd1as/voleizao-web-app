@@ -26,8 +26,9 @@ export default function SchedulePage() {
   const [time,     setTime]     = useState('20:00')
   const [location, setLocation] = useState('')
   const [notes,    setNotes]    = useState('')
-  const [errors,   setErrors]   = useState({})
-  const [success,  setSuccess]  = useState(false)
+  const [errors,     setErrors]     = useState({})
+  const [limitError, setLimitError] = useState('')
+  const [success,    setSuccess]    = useState(false)
 
   function validate() {
     const errs = {}
@@ -38,13 +39,18 @@ export default function SchedulePage() {
 
   async function handleSubmit(e) {
     e.preventDefault()
+    setLimitError('')
     const errs = validate()
     if (Object.keys(errs).length) { setErrors(errs); return }
 
-    const datetime = new Date(`${date}T${time}:00`).toISOString()
-    await scheduleGame({ datetime, location: location.trim(), notes: notes.trim() })
-    setSuccess(true)
-    setTimeout(() => navigate('/home'), 1500)
+    try {
+      const datetime = new Date(`${date}T${time}:00`).toISOString()
+      await scheduleGame({ datetime, location: location.trim(), notes: notes.trim() })
+      setSuccess(true)
+      setTimeout(() => navigate('/home'), 1500)
+    } catch (err) {
+      setLimitError(err.message)
+    }
   }
 
   if (success) {
@@ -122,6 +128,12 @@ export default function SchedulePage() {
               className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-gray-800 text-sm font-medium outline-none resize-none focus:ring-2 focus:ring-brand-300 focus:border-brand-400 focus:bg-white transition-colors"
             />
           </FormField>
+
+          {limitError && (
+            <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-red-600 text-sm font-medium">
+              🚫 {limitError}
+            </div>
+          )}
 
           <button
             type="submit"

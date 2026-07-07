@@ -73,7 +73,33 @@ export function AppProvider({ children }) {
     setCurrentUser(prev => ({ ...prev, ...updates }))
   }
 
+  function getWeekBounds(date) {
+    const d = new Date(date)
+    const day = d.getDay() // 0 = domingo
+    const diffToMonday = (day === 0 ? -6 : 1 - day)
+    const monday = new Date(d)
+    monday.setDate(d.getDate() + diffToMonday)
+    monday.setHours(0, 0, 0, 0)
+    const sunday = new Date(monday)
+    sunday.setDate(monday.getDate() + 6)
+    sunday.setHours(23, 59, 59, 999)
+    return { monday, sunday }
+  }
+
   async function scheduleGame({ datetime, location, notes }) {
+    const WEEKLY_LIMIT = 3
+    const { monday, sunday } = getWeekBounds(datetime)
+
+    const gamesThisWeek = games.filter(g => {
+      const d = new Date(g.datetime)
+      return d >= monday && d <= sunday
+    })
+
+    if (gamesThisWeek.length >= WEEKLY_LIMIT) {
+      const fmt = d => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
+      throw new Error(`Limite de ${WEEKLY_LIMIT} jogos por semana atingido (${fmt(monday)} – ${fmt(sunday)}).`)
+    }
+
     const id   = `g${Date.now()}`
     const game = {
       datetime,
