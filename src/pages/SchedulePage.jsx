@@ -67,6 +67,16 @@ export default function SchedulePage() {
     <div className="min-h-screen bg-gray-50 pb-24">
       {/* Header */}
       <div className="bg-gradient-to-br from-brand-500 to-brand-700 px-5 pt-12 pb-14">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="flex items-center gap-1 text-brand-100 text-sm font-medium mb-3 active:opacity-70"
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          Voltar
+        </button>
         <h1 className="text-white text-2xl font-extrabold">Agendar jogo</h1>
         <p className="text-brand-200 text-sm mt-1">Marque um horário para o grupo</p>
       </div>
