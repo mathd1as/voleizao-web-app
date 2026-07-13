@@ -5,13 +5,21 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    color-scheme: dark;
   }
   body {
     font-family: 'Inter', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
+    background-color: #09090A;
+    color: #C4C4CC;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #7C7C8A;
   }
   input[type="date"]::-webkit-calendar-picker-indicator {
-    opacity: 0.5;
+    opacity: 0.4;
+    filter: invert(1);
   }
 }
 

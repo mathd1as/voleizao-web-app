@@ -42,11 +42,11 @@ export default function ProfileSetupPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-[#09090A] flex flex-col">
       {/* Header */}
       <div className="bg-gradient-to-br from-brand-500 to-brand-700 px-6 pt-14 pb-8">
         <h1 className="text-white text-2xl font-extrabold">Criar perfil</h1>
-        <p className="text-brand-200 text-sm mt-1">Conte um pouco sobre você</p>
+        <p className="text-white/70 text-sm mt-1">Conte um pouco sobre você</p>
       </div>
 
       {/* Photo picker */}
@@ -71,11 +71,11 @@ export default function ProfileSetupPage() {
         </button>
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handlePhoto} />
       </div>
-      <p className="text-center text-xs text-gray-400 mb-4">Toque para adicionar foto</p>
+      <p className="text-center text-xs text-[#7C7C8A] mb-4">Toque para adicionar foto</p>
 
       {/* Form */}
       <div className="px-6 pb-8">
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-4">
+        <form onSubmit={handleSubmit} className="bg-[#121214] rounded-2xl border border-[#29292E] p-5 space-y-4">
           <Field
             label="Nome *"
             value={name}
@@ -95,7 +95,7 @@ export default function ProfileSetupPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-brand-500 text-white py-3.5 rounded-xl font-bold text-base shadow-md shadow-brand-200 active:scale-95 transition-transform mt-2 disabled:opacity-60 disabled:scale-100"
+            className="w-full bg-brand-500 text-white py-3.5 rounded-xl font-bold text-base shadow-md shadow-brand-900 active:scale-95 transition-transform mt-2 disabled:opacity-60 disabled:scale-100"
           >
             {loading ? 'Salvando...' : 'Salvar e entrar'}
           </button>
@@ -108,7 +108,7 @@ export default function ProfileSetupPage() {
 function Field({ label, value, onChange, placeholder, error, autoComplete }) {
   return (
     <div>
-      <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+      <label className="block text-xs font-semibold text-[#7C7C8A] uppercase tracking-wider mb-1.5">
         {label}
       </label>
       <input
@@ -117,11 +117,11 @@ function Field({ label, value, onChange, placeholder, error, autoComplete }) {
         onChange={onChange}
         placeholder={placeholder}
         autoComplete={autoComplete}
-        className={`w-full px-4 py-3 rounded-xl border text-gray-800 text-sm font-medium outline-none transition-colors focus:ring-2 focus:ring-brand-300 ${
-          error ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-gray-50 focus:border-brand-400 focus:bg-white'
+        className={`w-full px-4 py-3 rounded-xl border text-[#E1E1E6] text-sm font-medium outline-none transition-colors focus:ring-2 focus:ring-brand-700 ${
+          error ? 'border-red-800 bg-red-950' : 'border-[#29292E] bg-[#202024] focus:border-brand-500 focus:bg-[#29292E]'
         }`}
       />
-      {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
+      {error && <p className="text-red-400 text-xs mt-1">{error}</p>}
     </div>
   )
 }

@@ -15,16 +15,16 @@ function ProtectedRoute({ children }) {
 
 function LoadingScreen() {
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-3">
+    <div className="min-h-screen bg-[#09090A] flex flex-col items-center justify-center gap-3">
       <div className="text-5xl animate-bounce">🏐</div>
-      <p className="text-gray-400 text-sm font-medium">Carregando...</p>
+      <p className="text-[#7C7C8A] text-sm font-medium">Carregando...</p>
     </div>
   )
 }
 
 function AppRoutes() {
   return (
-    <div className="max-w-md mx-auto min-h-screen bg-gray-50">
+    <div className="max-w-md mx-auto min-h-screen bg-[#09090A]">
       <Routes>
         <Route path="/"         element={<LoginPage />} />
         <Route path="/setup"    element={<ProtectedRoute><ProfileSetupPage /></ProtectedRoute>} />
